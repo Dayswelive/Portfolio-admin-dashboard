@@ -9,6 +9,13 @@ import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorat
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  /** Lets the login screen describe the sign-in rules accurately. */
+  @Public()
+  @Get('config')
+  config() {
+    return { openSignup: this.auth.isOpenSignup() };
+  }
+
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('request-otp')

@@ -184,9 +184,10 @@ export class AuthService {
   // -------------------------------------------------------------------------
 
   /**
-   * Returns the active user for this email, provisioning one if the address is
-   * in BOOTSTRAP_ADMIN_EMAILS. Without that list the very first login would be
-   * impossible, since there is no signup flow.
+   * Returns the active user for this email, creating one when allowed.
+   *
+   * A row that exists but is deactivated always returns null - open signup must
+   * never resurrect someone an admin has switched off.
    */
   private async resolveUser(email: string): Promise<User | null> {
     const existing = await this.prisma.user.findUnique({ where: { email } });
@@ -197,10 +198,29 @@ export class AuthService {
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
 
-    if (!bootstrap.includes(email)) return null;
+    if (bootstrap.includes(email)) {
+      this.logger.log(`Provisioning bootstrap admin: ${email}`);
+      return this.prisma.user.create({ data: { email, role: Role.ADMIN } });
+    }
 
-    this.logger.log(`Provisioning bootstrap admin: ${email}`);
-    return this.prisma.user.create({ data: { email, role: Role.ADMIN } });
+    if (this.isOpenSignup()) {
+      const role = this.openSignupRole();
+      this.logger.log(`Open signup: provisioning ${email} as ${role}`);
+      return this.prisma.user.create({ data: { email, role } });
+    }
+
+    return null;
+  }
+
+  /** When true, any valid email address can sign in and gets a User row. */
+  isOpenSignup(): boolean {
+    return this.config.get<string>('ALLOW_OPEN_SIGNUP') === 'true';
+  }
+
+  /** Role given to self-provisioned users. Defaults to EDITOR: no deletes, no user admin. */
+  private openSignupRole(): Role {
+    const configured = (this.config.get<string>('OPEN_SIGNUP_ROLE') ?? '').toUpperCase();
+    return (Object.values(Role) as string[]).includes(configured) ? (configured as Role) : Role.EDITOR;
   }
 
   /**

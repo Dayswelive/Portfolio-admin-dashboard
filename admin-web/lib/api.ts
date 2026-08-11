@@ -160,7 +160,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 // ---------------------------------------------------------------------------
 
 export const api = {
-  // `devCode` is only ever present in local development with MAIL_DRIVER=console.
+  authConfig: () => request<{ openSignup: boolean }>('/auth/config', { anonymous: true }),
+
+  // `devCode` is present whenever MAIL_DRIVER=console, i.e. nothing sends email.
   requestOtp: (email: string) =>
     request<{ ok: true; expiresInMinutes: number; devCode?: string }>('/auth/request-otp', {
       method: 'POST',

@@ -18,6 +18,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [devCode, setDevCode] = useState<string | null>(null);
+  const [openSignup, setOpenSignup] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const codeRef = useRef<HTMLInputElement>(null);
@@ -28,6 +29,14 @@ export default function LoginPage() {
   useEffect(() => {
     if (status === 'authenticated') router.replace('/dashboard');
   }, [status, router]);
+
+  // Decides which footer note to show. Failure is silent - the note is optional.
+  useEffect(() => {
+    api
+      .authConfig()
+      .then((c) => setOpenSignup(c.openSignup))
+      .catch(() => setOpenSignup(null));
+  }, []);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -177,7 +186,11 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-4 text-center text-[11px] leading-relaxed text-muted-foreground">
-          Access is invite-only. If your address is not registered, no code is sent.
+          {openSignup === true
+            ? 'Open access — any email address can sign in.'
+            : openSignup === false
+              ? 'Access is invite-only. If your address is not registered, no code is sent.'
+              : null}
           <br />
           API: <span className="font-mono">{API_URL}</span>
         </p>

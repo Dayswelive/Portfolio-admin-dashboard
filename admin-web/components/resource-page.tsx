@@ -15,6 +15,7 @@ import { Cell } from './cell';
 import { Modal } from './ui/modal';
 import { RecordForm } from './record-form';
 import { ConfirmDialog } from './confirm-dialog';
+import { CardSkeleton, RecordCards } from './record-cards';
 
 type Row = Record<string, any>;
 
@@ -212,6 +213,32 @@ export function ResourcePage({
           )}
         </div>
 
+        {/* Phones get cards; the table needs more width than they have. */}
+        <div className="md:hidden">
+          {loading ? (
+            <CardSkeleton count={compact ? 3 : 5} />
+          ) : loadError ? (
+            <p className="px-3 py-12 text-center text-sm text-muted-foreground">{loadError}</p>
+          ) : rows.length === 0 ? (
+            <p className="px-3 py-12 text-center text-sm text-muted-foreground">
+              {debouncedSearch || Object.keys(filters).length
+                ? 'No records match those filters.'
+                : `No ${resource.title.toLowerCase()} yet.`}
+            </p>
+          ) : (
+            <RecordCards
+              resource={resource}
+              rows={rows}
+              canWrite={canWrite}
+              canDelete={canDelete}
+              detailHref={detailHref}
+              onEdit={setEditing}
+              onDelete={setDeleting}
+            />
+          )}
+        </div>
+
+        <div className="hidden md:block">
         <TableShell>
           <thead>
             <tr>
@@ -309,8 +336,9 @@ export function ResourcePage({
             )}
           </tbody>
         </TableShell>
+        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2.5 text-xs text-muted-foreground">
           <span>
             {meta.total === 0
               ? 'No records'

@@ -14,7 +14,8 @@
       "Bash(curl -s -m 120 -w \"\\\\nhttp:%{http_code} time:%{time_total}s\\\\n\" https://portfolio-admin-dashboard-7k5i.onrender.com/api/health)",
       "Bash(npm install *)",
       "Bash(npx tsc *)",
-      "Bash(npx nest *)"
+      "Bash(npx nest *)",
+      "PowerShell(foreach \\($p in 3000,4100\\) { $c = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue; if \\($c\\) { $c.OwningProcess | Sort-Object -Unique | Where-Object { $_ -ne 3580 } | ForEach-Object { try { Stop-Process -Id $_ -Force -ErrorAction Stop } catch {} } } }; Start-Sleep -Seconds 2; foreach \\($p in 3000,4100\\) { \"$p busy=$\\(\\(Test-NetConnection -ComputerName localhost -Port $p -InformationLevel Quiet -WarningAction SilentlyContinue\\)\\)\" })"
     ]
   }
 }

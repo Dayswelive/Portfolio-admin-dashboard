@@ -4,10 +4,19 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-export function TableShell({ children }: { children: ReactNode }) {
+/**
+ * `minWidth` forces horizontal scrolling for wide column sets. Pass 0 for
+ * narrow tables (3-4 columns) so they fit a phone without scrolling.
+ */
+export function TableShell({ children, minWidth = 720 }: { children: ReactNode; minWidth?: number }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-sm">{children}</table>
+      <table
+        className="w-full border-collapse text-sm"
+        style={minWidth ? { minWidth: `${minWidth}px` } : undefined}
+      >
+        {children}
+      </table>
     </div>
   );
 }

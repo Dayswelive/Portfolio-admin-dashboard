@@ -69,14 +69,20 @@ body {
   }
 }
 
+/*
+ * Animates `scale` and `opacity` only - never `transform`. Tailwind v4 centres
+ * the panel with the standalone `translate` property, so a keyframe that also
+ * wrote `transform: translate(-50%,-50%)` applied the offset twice and pushed
+ * the dialog half off-screen.
+ */
 @keyframes panel-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(0.97);
+    scale: 0.97;
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    scale: 1;
   }
 }
 
@@ -85,5 +91,8 @@ body {
 }
 
 .animate-panel-in {
+  /* No fill-mode on purpose: if animations never run (reduced motion, a
+     non-compositing embed), the panel must settle at its natural scale of 1
+     rather than being frozen at the 0.97 start frame. */
   animation: panel-in 170ms ease-out;
 }

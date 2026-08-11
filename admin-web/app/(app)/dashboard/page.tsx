@@ -150,7 +150,7 @@ export default function DashboardPage() {
               </Link>
             }
           />
-          <TableShell>
+          <TableShell minWidth={0}>
             <thead>
               <tr>
                 <Th>Date</Th>
@@ -196,7 +196,7 @@ export default function DashboardPage() {
               </Link>
             }
           />
-          <TableShell>
+          <TableShell minWidth={0}>
             <thead>
               <tr>
                 <Th>Filing</Th>

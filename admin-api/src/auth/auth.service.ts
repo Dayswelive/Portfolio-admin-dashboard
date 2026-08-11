@@ -90,18 +90,20 @@ export class AuthService {
     });
 
     await this.mail.sendOtp(email, code, ttlMinutes);
-    return { ok: true, expiresInMinutes: ttlMinutes, ...(this.isLocalConsoleMode() ? { devCode: code } : {}) };
+    return { ok: true, expiresInMinutes: ttlMinutes, ...(this.isConsoleMode() ? { devCode: code } : {}) };
   }
 
   /**
-   * True only when nothing is actually delivering mail and we are not in
-   * production. Both conditions must hold before a code may leave this service.
+   * With MAIL_DRIVER=console nothing delivers the code, so it is returned in
+   * the response and shown on the login screen instead.
+   *
+   * This makes sign-in self-service for anyone who knows a registered address.
+   * Acceptable for a shared testing dashboard; set MAIL_DRIVER to a real
+   * provider (brevo/resend/smtp) before the tool holds anything sensitive, and
+   * the code stops being returned automatically.
    */
-  private isLocalConsoleMode(): boolean {
-    return (
-      this.config.get<string>('NODE_ENV') !== 'production' &&
-      (this.config.get<string>('MAIL_DRIVER') ?? 'console') === 'console'
-    );
+  private isConsoleMode(): boolean {
+    return (this.config.get<string>('MAIL_DRIVER') ?? 'console') === 'console';
   }
 
   // -------------------------------------------------------------------------

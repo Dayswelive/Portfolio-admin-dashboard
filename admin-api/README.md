@@ -22,7 +22,7 @@ instead of sending an email — no mail credentials needed for development.
 
 | `MAIL_DRIVER` | Needs | Delivers to |
 | --- | --- | --- |
-| `console` | nothing | nobody — logs the code |
+| `console` | nothing | nobody — the code is shown on the login screen |
 | `smtp` | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` | any address |
 | `resend` | `RESEND_API_KEY` + a **verified domain** | any address once verified; only your own account email before that |
 
@@ -34,13 +34,14 @@ falls back to `SMTP_USER` when unset.
 If mail fails the API returns **503** with a user-safe message; the real cause
 (bad credentials, refused connection, provider rejection) is in the logs.
 
-In console mode `POST /auth/request-otp` also returns the code as `devCode` in the
-JSON response, so the login screen can display it directly. This is gated on
-`NODE_ENV !== 'production' && MAIL_DRIVER === 'console'` — see
-`AuthService.isLocalConsoleMode()`. Both conditions must hold, so a production
-deploy or any real mail driver never returns it. Note this does make the
-response distinguishable for registered vs unregistered addresses, but only in
-that local-only mode.
+With `MAIL_DRIVER=console`, `POST /auth/request-otp` returns the code as
+`devCode` in the JSON response and the login screen displays it. This applies in
+production too — see `AuthService.isConsoleMode()`.
+
+**That means sign-in is self-service for anyone who knows a registered email
+address.** It is the right trade-off only for a shared dashboard holding dummy
+data. Set `MAIL_DRIVER` to `brevo`, `resend` or `smtp` and the code stops being
+returned automatically, with no other change.
 
 ## Endpoints
 

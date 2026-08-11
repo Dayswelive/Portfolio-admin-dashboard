@@ -82,7 +82,9 @@ export default function LoginPage() {
           </div>
           <h1 className="text-lg font-semibold tracking-tight">Portfolio Admin</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {step === 'email' ? 'Sign in with a one-time code sent to your email.' : `Enter the code sent to ${email}.`}
+            {step === 'email'
+              ? 'Enter your email to get a one-time sign-in code.'
+              : `One-time code for ${email}.`}
           </p>
         </div>
 
@@ -134,9 +136,9 @@ export default function LoginPage() {
 
               {devCode && (
                 <div className="rounded-md border border-warning/30 bg-warning-soft px-3 py-2 text-xs text-warning">
-                  <span className="font-semibold">Dev mode</span> — no email was sent. Your code is{' '}
-                  <span className="font-mono text-sm font-bold tracking-wider">{devCode}</span>, already
-                  filled in below. This only happens with <code>MAIL_DRIVER=console</code>.
+                  Email is disabled on this test dashboard, so your code is shown here:{' '}
+                  <span className="font-mono text-sm font-bold tracking-wider">{devCode}</span> — already
+                  filled in below, just click Verify.
                 </div>
               )}
 

@@ -10,7 +10,11 @@
       "Bash(curl -s -m 8 http://localhost:3000/login)",
       "Bash(curl -s -m 20 -o /tmp/l.css -w \"status:%{http_code} bytes:%{size_download}\\\\n\" http://localhost:3000/_next/static/css/app/layout.css)",
       "Read(//tmp/**)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(curl -s -m 120 -w \"\\\\nhttp:%{http_code} time:%{time_total}s\\\\n\" https://portfolio-admin-dashboard-7k5i.onrender.com/api/health)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npx nest *)"
     ]
   }
 }

@@ -18,7 +18,23 @@ The API is then on `http://localhost:4000/api`.
 `MAIL_DRIVER=console` (the default) prints the sign-in code to this terminal
 instead of sending an email — no mail credentials needed for development.
 
-In that mode `POST /auth/request-otp` also returns the code as `devCode` in the
+## Sending real emails
+
+| `MAIL_DRIVER` | Needs | Delivers to |
+| --- | --- | --- |
+| `console` | nothing | nobody — logs the code |
+| `smtp` | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` | any address |
+| `resend` | `RESEND_API_KEY` + a **verified domain** | any address once verified; only your own account email before that |
+
+For Gmail, `SMTP_PASSWORD` must be an [App Password](https://myaccount.google.com/apppasswords)
+(requires 2FA on the account) — the normal account password is rejected. Gmail
+also rewrites a `From` that isn't the authenticated account, so `MAIL_FROM`
+falls back to `SMTP_USER` when unset.
+
+If mail fails the API returns **503** with a user-safe message; the real cause
+(bad credentials, refused connection, provider rejection) is in the logs.
+
+In console mode `POST /auth/request-otp` also returns the code as `devCode` in the
 JSON response, so the login screen can display it directly. This is gated on
 `NODE_ENV !== 'production' && MAIL_DRIVER === 'console'` — see
 `AuthService.isLocalConsoleMode()`. Both conditions must hold, so a production

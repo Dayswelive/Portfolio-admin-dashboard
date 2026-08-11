@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Set-Location C:\\\\Users\\\\Golu\\\\Downloads\\\\twoflicks\\\\admin-api; npx nest build; Write-Output \"build exit=$LASTEXITCODE\")",
+      "Bash(node dist/main)",
+      "Bash(curl -s http://localhost:4100/api/health)",
+      "Bash(break)",
+      "PowerShell(Set-Location C:\\\\Users\\\\Golu\\\\Downloads\\\\twoflicks\\\\admin-api; Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne 3580 } | ForEach-Object { try { Stop-Process -Id $_.Id -Force -ErrorAction Stop } catch {} }; npx nest build; Write-Output \"build exit=$LASTEXITCODE\")",
+      "Bash(curl -s -o /dev/null http://localhost:3000/login)",
+      "Bash(curl -s -m 8 http://localhost:3000/login)",
+      "Bash(curl -s -m 20 -o /tmp/l.css -w \"status:%{http_code} bytes:%{size_download}\\\\n\" http://localhost:3000/_next/static/css/app/layout.css)",
+      "Read(//tmp/**)",
+      "Bash(npm run *)"
+    ]
+  }
+}

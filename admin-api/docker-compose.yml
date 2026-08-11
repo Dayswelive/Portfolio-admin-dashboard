@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: admin_dashboard_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: admin_dashboard
+    # Host port 5433 so it will not clash with a Postgres you already run on 5432.
+    ports:
+      - '5433:5432'
+    volumes:
+      - admin_dashboard_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U admin -d admin_dashboard']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  admin_dashboard_pgdata:

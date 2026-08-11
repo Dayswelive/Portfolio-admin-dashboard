@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "declaration": false,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2022",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "baseUrl": "./",
+    // Deliberately NOT incremental: nest-cli deletes dist/ on every start, and a
+    // stale tsconfig.tsbuildinfo then makes tsc skip emitting into the empty dir,
+    // which fails as "Cannot find module dist/main". Full builds take ~5s here.
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "noImplicitAny": false,
+    "strictBindCallApply": false,
+    "forceConsistentCasingInFileNames": false,
+    "noFallthroughCasesInSwitch": false,
+    "esModuleInterop": true
+  },
+  // prisma/seed.ts is intentionally excluded: it runs through ts-node, and
+  // including it here would push the compiled entrypoint to dist/src/main.js.
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

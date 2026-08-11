@@ -1,0 +1,274 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Auth
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      Role     @default(VIEWER)
+  isActive  Boolean  @default(true)
+  lastLogin DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  refreshTokens RefreshToken[]
+
+  @@index([email])
+}
+
+/// One row per OTP request. Rows are consumed on success and pruned on expiry.
+model OtpCode {
+  id        String    @id @default(cuid())
+  email     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  consumedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, createdAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Domain
+// ---------------------------------------------------------------------------
+
+enum InvestmentStatus {
+  PROSPECT
+  ACTIVE
+  EXITED
+  WRITTEN_OFF
+}
+
+enum InvestmentVehicle {
+  DIRECT
+  FUND
+  SPV
+  JOINT_VENTURE
+  OTHER
+}
+
+model Investment {
+  id              String            @id @default(cuid())
+  name            String
+  vehicle         InvestmentVehicle @default(DIRECT)
+  status          InvestmentStatus  @default(ACTIVE)
+  currency        String            @default("USD")
+  committedAmount Decimal           @default(0) @db.Decimal(18, 2)
+  investedAmount  Decimal           @default(0) @db.Decimal(18, 2)
+  ownershipPct    Decimal?          @db.Decimal(7, 4)
+  jurisdiction    String?
+  inceptionDate   DateTime?
+  exitDate        DateTime?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  assets        Asset[]
+  transactions  Transaction[]
+  distributions Distribution[]
+  filings       Filing[]
+
+  @@index([status])
+  @@index([name])
+}
+
+enum AssetType {
+  EQUITY
+  DEBT
+  REAL_ESTATE
+  NATURAL_CAPITAL
+  CARBON_CREDIT
+  CASH
+  OTHER
+}
+
+enum AssetStatus {
+  HELD
+  PENDING
+  DISPOSED
+  IMPAIRED
+}
+
+model Asset {
+  id            String      @id @default(cuid())
+  investmentId  String
+  name          String
+  type          AssetType   @default(EQUITY)
+  status        AssetStatus @default(HELD)
+  currency      String      @default("USD")
+  quantity      Decimal?    @db.Decimal(18, 4)
+  costBasis     Decimal     @default(0) @db.Decimal(18, 2)
+  valuation     Decimal     @default(0) @db.Decimal(18, 2)
+  valuationDate DateTime?
+  location      String?
+  identifier    String?
+  notes         String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  investment   Investment    @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([investmentId])
+  @@index([type])
+}
+
+enum TransactionType {
+  CAPITAL_CALL
+  CONTRIBUTION
+  INCOME
+  EXPENSE
+  MANAGEMENT_FEE
+  TAX
+  TRANSFER
+  OTHER
+}
+
+enum TransactionDirection {
+  INFLOW
+  OUTFLOW
+}
+
+enum TransactionStatus {
+  PENDING
+  CLEARED
+  RECONCILED
+  VOID
+}
+
+model Transaction {
+  id           String               @id @default(cuid())
+  investmentId String?
+  assetId      String?
+  type         TransactionType      @default(OTHER)
+  direction    TransactionDirection @default(OUTFLOW)
+  status       TransactionStatus    @default(CLEARED)
+  amount       Decimal              @db.Decimal(18, 2)
+  currency     String               @default("USD")
+  occurredAt   DateTime
+  description  String?
+  counterparty String?
+  category     String?
+  reference    String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  investment Investment? @relation(fields: [investmentId], references: [id], onDelete: SetNull)
+  asset      Asset?      @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([investmentId])
+  @@index([assetId])
+  @@index([occurredAt])
+}
+
+enum DistributionType {
+  DIVIDEND
+  INTEREST
+  RETURN_OF_CAPITAL
+  CAPITAL_GAIN
+  OTHER
+}
+
+enum DistributionStatus {
+  DECLARED
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+model Distribution {
+  id             String             @id @default(cuid())
+  investmentId   String
+  type           DistributionType   @default(DIVIDEND)
+  status         DistributionStatus @default(DECLARED)
+  currency       String             @default("USD")
+  grossAmount    Decimal            @db.Decimal(18, 2)
+  withholdingTax Decimal            @default(0) @db.Decimal(18, 2)
+  netAmount      Decimal            @db.Decimal(18, 2)
+  recipient      String?
+  periodLabel    String?
+  declaredAt     DateTime?
+  paidAt         DateTime?
+  reference      String?
+  notes          String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+
+  @@index([investmentId])
+  @@index([status])
+  @@index([paidAt])
+}
+
+enum FilingKind {
+  TAX_RETURN
+  REGULATORY
+  ANNUAL_REPORT
+  KYC
+  AUDIT
+  OTHER
+}
+
+enum FilingStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  SUBMITTED
+  ACCEPTED
+  REJECTED
+}
+
+model Filing {
+  id           String       @id @default(cuid())
+  investmentId String
+  title        String
+  kind         FilingKind   @default(REGULATORY)
+  status       FilingStatus @default(NOT_STARTED)
+  authority    String?
+  jurisdiction String?
+  periodStart  DateTime?
+  periodEnd    DateTime?
+  dueDate      DateTime?
+  filedAt      DateTime?
+  reference    String?
+  documentUrl  String?
+  notes        String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+
+  @@index([investmentId])
+  @@index([status])
+  @@index([dueDate])
+}
